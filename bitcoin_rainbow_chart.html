@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Simplified Bitcoin Rainbow Chart</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <div id="chart" style="width: 100%; height: 600px;"></div>
+
+  <script>
+    async function drawChart() {
+      const response = await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=max");
+      const data = await response.json();
+
+      const timestamps = data.prices.map(p => new Date(p[0]));
+      const prices = data.prices.map(p => p[1]);
+
+      const trace = {
+        x: timestamps,
+        y: prices,
+        type: 'scatter',
+        name: 'BTC Price',
+        line: { color: 'black' }
+      };
+
+      const layout = {
+        title: 'Simplified Bitcoin Rainbow Chart',
+        yaxis: {
+          type: 'log',
+          title: 'Price (USD)'
+        },
+        xaxis: {
+          title: 'Date'
+        },
+        shapes: [
+          {
+            type: 'rect', xref: 'paper', x0: 0, x1: 1,
+            y0: 1, y1: 1000,
+            fillcolor: '#0000ff', opacity: 0.2, line: { width: 0 }
+          },
+          {
+            type: 'rect', xref: 'paper', x0: 0, x1: 1,
+            y0: 1000, y1: 10000,
+            fillcolor: '#00ff00', opacity: 0.2, line: { width: 0 }
+          },
+          {
+            type: 'rect', xref: 'paper', x0: 0, x1: 1,
+            y0: 10000, y1: 50000,
+            fillcolor: '#ffff00', opacity: 0.2, line: { width: 0 }
+          },
+          {
+            type: 'rect', xref: 'paper', x0: 0, x1: 1,
+            y0: 50000, y1: 300000,
+            fillcolor: '#ff0000', opacity: 0.2, line: { width: 0 }
+          }
+        ]
+      };
+
+      Plotly.newPlot('chart', [trace], layout);
+    }
+
+    drawChart();
+  </script>
+</body>
+</html>
